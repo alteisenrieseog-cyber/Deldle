@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deldle</title>
+<meta name="claude:search" content="A daily Wordle-style game where you guess a deli meat or cheese from 119 choices. Each guess compares brand, type, grab and go, status, spices and color with green, yellow and red tiles. It also has an infinite mode, a joke leaderboard and a joke premium page, in a red and mustard deli-counter look.">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#2b1512;--line:#e3cfc6;--red:#b3262b;--mus:#f4b92f;--g:#a9dfb4;--y:#fbe08a;--x:#f5bcb8;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#221110;--card:#33201d;--ink:#fbeee8;--line:#5b3b35;--red:#8f1d22}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#221110;--card:#33201d;--ink:#fbeee8;--line:#5b3b35;--red:#8f1d22}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Nunito Sans",sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0)}
+h1,h2,h3{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400;line-height:1.1}
+input,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-height:44px}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
+[hidden]{display:none!important}
+main{max-width:980px;margin:auto;padding:20px 16px 40px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--red);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 0;text-align:center}
+header h1{font-size:clamp(2.6rem,9vw,3.6rem);margin:0}
+header svg{display:block;width:min(100%,460px);margin:4px auto 0}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:12px 0}
+nav a{color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:99px;min-height:44px}
+nav a[aria-current]{background:var(--mus);color:#2b1512}
+.check{height:16px;background:repeating-conic-gradient(var(--red) 0 25%,#fff 0 50%) 0 0/16px 16px}
+</style>
+<header>
+<h1>Deldle</h1>
+<svg viewBox="0 0 460 92" role="img" aria-label="Sliced salami, cheese, ham, olive loaf and turkey on a deli board">
+<rect x="6" y="74" width="448" height="14" rx="7" fill="#c98a4b"/><rect x="6" y="82" width="448" height="6" rx="3" fill="#a56a32"/>
+<g><circle cx="58" cy="42" r="34" fill="#7d1a1c"/><circle cx="54" cy="40" r="32" fill="#c94a45"/><g fill="#f7d9d0"><circle cx="42" cy="28" r="4"/><circle cx="62" cy="24" r="3"/><circle cx="70" cy="42" r="4.5"/><circle cx="50" cy="46" r="3.5"/><circle cx="36" cy="50" r="3"/><circle cx="60" cy="58" r="4"/></g></g>
+<path d="M104 76 L104 44 L178 14 L190 44 L190 76Z" fill="#e09b16"/><path d="M104 76 L104 48 L190 48 L190 76Z" fill="#ffd45c"/><g fill="#e0a526"><circle cx="124" cy="62" r="7"/><circle cx="152" cy="58" r="5"/><circle cx="174" cy="66" r="6"/></g>
+<path d="M206 76 C196 34 222 8 252 10 C284 12 296 44 286 76Z" fill="#8a4a25"/><path d="M212 76 C204 38 226 16 250 17 C276 18 288 46 279 76Z" fill="#f3a2a0"/><ellipse cx="246" cy="42" rx="10" ry="8" fill="#fbe6da"/><ellipse cx="246" cy="42" rx="5" ry="4" fill="#e2c3ae"/>
+<rect x="302" y="22" width="62" height="54" rx="7" fill="#c9807c"/><rect x="302" y="22" width="56" height="54" rx="7" fill="#f2b5ac"/><g fill="#7f9a35"><circle cx="318" cy="38" r="6"/><circle cx="342" cy="46" r="6"/><circle cx="322" cy="62" r="6"/></g><g fill="#cf2f2a"><circle cx="318" cy="38" r="2.5"/><circle cx="342" cy="46" r="2.5"/><circle cx="322" cy="62" r="2.5"/></g>
+<path d="M376 76 C372 40 392 22 414 22 C438 22 452 46 446 76Z" fill="#a8672c"/><path d="M382 76 C378 46 394 29 412 29 C432 29 444 50 439 76Z" fill="#fbead2"/><path d="M396 62 C404 48 418 46 428 52" fill="none" stroke="#e8cda6" stroke-width="3" stroke-linecap="round"/>
+</svg>
+<nav aria-label="Pages"><a href="#play">Play</a><a href="#leaderboard">Leaderboard</a><a href="#premium">Deldle Premium</a></nav>
+</header>
+<div class="check"></div>
+<main>
+<style>
+#play p{text-align:center;margin:6px 0 12px}
+#q{width:100%}
+#list{max-height:320px;overflow:auto;display:grid}
+#list h3{position:sticky;top:0;margin:0;padding:9px 12px;background:var(--mus);color:#2b1512;font-size:1.05rem}
+#list button{text-align:left;border-radius:0}
+.row{margin-top:18px}.row h2{font-size:1.2rem;margin:0 0 5px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+@media(min-width:700px){.tiles{grid-template-columns:1.1fr 1fr .8fr 1.1fr 2fr 1.1fr}}
+.t{background:var(--x);color:#2b1512;border-radius:6px;padding:8px 6px;text-align:center;font-size:.94rem;overflow-wrap:anywhere}
+.t small{display:block;font-size:.82rem}
+.g{background:var(--g)}.y{background:var(--y)}
+details{margin-bottom:12px}summary{cursor:pointer;padding:10px 0;font-weight:700;text-align:center}
+#play details p{text-align:left;max-width:68ch;margin-inline:auto}
+button[aria-pressed=true]{background:var(--mus);color:#2b1512;border-color:var(--mus);font-weight:700}
+@media(prefers-reduced-motion:no-preference){.flip .t{animation:flip .5s ease both}.flip .t:nth-child(2){animation-delay:.2s}.flip .t:nth-child(3){animation-delay:.4s}.flip .t:nth-child(4){animation-delay:.6s}.flip .t:nth-child(5){animation-delay:.8s}.flip .t:nth-child(6){animation-delay:1s}}
+@keyframes flip{0%{transform:rotateX(0);background:var(--card);color:transparent}50%{transform:rotateX(90deg);background:var(--card);color:transparent}51%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+</style>
+<section id="play-page">
+<div id="play">
+<p>Guess the deli item in 5 tries.</p>
+<p><button id="daily">Daily</button> <button id="endless">Infinite</button></p>
+<details><summary>How to play</summary>
+<p>Green is an exact match, yellow is close and red is no match. Only spices and color can be yellow.</p>
+<p><b>Spices:</b> yellow means at least one listed spice matches. It is also yellow when both items say “None listed” but the flavoring in parentheses is different or missing, such as “None listed” and “None listed (hickory smoke)”.</p>
+<p><b>Color:</b> yellow means part of the color matches, such as “Reddish brown” and “Dark brown”. Dark and light don’t count on their own.</p>
+<p>“BS” is Boar’s Head and “PS” is Private Selection. Some items match on every tile, so an all-green row can still be the wrong item.</p></details>
+<p id="msg" role="status"></p>
+<input id="q" placeholder="Type a deli item" autocomplete="off" aria-label="Guess a deli item">
+<div id="list"></div>
+<div id="board"></div>
+<p><button id="next" hidden>New round</button> <button id="share" hidden>Copy results</button></p>
+</div>
+</section>
+<style>
+.pg{max-width:680px;margin:auto}.pg>h2{font-size:2.2rem;margin:8px 0 16px;text-align:center}
+#lb{list-style:none;margin:0;padding:0}
+#lb li{display:grid;grid-template-columns:2.2em 1fr auto;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);font-size:1.15rem}
+#lb b{font:400 1.5rem "Lilita One",sans-serif}
+#lb li:first-child{background:var(--mus);color:#2b1512;border-radius:10px;border:0;padding-block:22px;font-size:1.4rem}
+#lb li:first-child b{font-size:2.4rem}
+#lb small{font-size:.9rem}
+#perks{margin:0 0 24px;padding:0 0 0 2.2em;font-size:1.1rem}
+#perks li{padding:9px 0 9px 6px;border-bottom:1px solid var(--line)}#perks li::marker{font-family:"Lilita One",sans-serif;color:light-dark(#b3262b,#f4b92f)}
+.big{display:block;width:100%;background:var(--red);color:#fff;border:0;font:400 1.4rem "Lilita One",sans-serif;padding:16px}
+#error-page{text-align:center}#error-page svg{width:150px;margin-top:10px}
+footer{text-align:center;font-size:.88rem;padding:0 16px 28px}
+</style>
+<section id="leaderboard-page" class="pg" hidden>
+<h2>Leaderboard</h2>
+<ol id="lb"></ol>
+</section>
+<section id="premium-page" class="pg" hidden>
+<h2>Deldle Premium</h2>
+<ol id="perks">
+<li>Access to the Boar's Head Branded Battle Pass, don't be stuck with the free Private Selection Pass!</li>
+<li>AutoSlice Mode!</li>
+<li>You are a worm through time.</li>
+<li>Premium graphics settings with 4k textures!</li>
+<li>Access to VS Mode, beat your friends!</li>
+<li>White pearls, but yellow and red in the eye.</li>
+<li>Various new skins for Tally!</li>
+<li>Through a mirror, inverted is made right.</li>
+<li>You have always been here, the only child.</li>
+<li>A copy of a copy of a copy.</li>
+<li>Buy now!</li>
+</ol>
+<button id="buy" class="big">Get Premium for $5.99/month</button>
+</section>
+<section id="error-page" class="pg" hidden>
+<svg viewBox="0 0 150 110" aria-hidden="true"><rect x="12" y="18" width="126" height="78" rx="10" fill="#f4b92f"/><rect x="12" y="34" width="126" height="16" fill="#2b1512"/><rect x="24" y="66" width="48" height="8" rx="4" fill="#fff3cf"/><circle cx="118" cy="80" r="24" fill="#b3262b"/><path d="M109 71l18 18M127 71l-18 18" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>
+<h2>Something went wrong</h2>
+<p role="alert">Our payment processors are currently down, so we couldn't complete your purchase. You have not been charged. Please try again later.</p>
+<button id="back" class="big">Return to previous page</button>
+</section>
+</main>
+<footer>Unofficial and just for fun. Not affiliated with Boar's Head or Kroger.</footer>
+<script>
+{
+const T={T:"Turkey",B:"Beef",H:"Ham",C:"Chicken",E:"Cheese",I:"Italian/Loaf"};
+const B={B:"Boar's Head",P:"Private Selection"};
+// name|brand|type|grab & go|status|spices|color
+const data=`Provolone Cheese|P|E|N|A|None listed|White
+Baby Swiss Cheese|P|E|N|A|None listed|White
+Swiss Cheese|P|E|Y|A|None listed|White
+Whole Milk Mozzarella|P|E|N|A|None listed|White
+Sharp Cheddar Cheese|P|E|Y|A|None listed|Yellow
+Yellow American Cheese|P|E|Y|A|None listed|Yellow
+White American Cheese|P|E|Y|A|None listed|White
+Pepper Jack Cheese|P|E|N|A|Jalapeño peppers|White
+Colby Cheese Mini Horn|P|E|N|A|None listed|Yellow
+Colby Jack Mini Horn|P|E|Y|A|None listed|Yellow
+Caramelized Onion Jack Cheese|P|E|N|A|Caramelized onion|White
+Havarti Cheese|P|E|N|A|None listed|White
+Dill Havarti Cheese|P|E|N|A|Dill|White
+Aged Gouda Cheese|P|E|N|A|None listed|Yellow
+Cheddar Gruyere Cheese|P|E|N|A|None listed|White
+Blackened Turkey Breast|P|T|N|A|Blackening seasoning (specific spices unconfirmed)|Dark brown
+Cracked Pepper Turkey Breast|P|T|N|A|Cracked black pepper, paprika|Grayish brown
+Oven Roasted Turkey Breast|P|T|Y|A|Spices, paprika, parsley, turmeric|Light yellow
+Mesquite Smoked Turkey Breast|P|T|N|A|None listed (mesquite smoke flavor)|Tan
+Wildflower Honey Turkey Breast|P|T|Y|A|None listed (honey)|Reddish brown
+Hot Honey Chicken Breast|P|C|N|A|Cayenne pepper, garlic powder (honey, brown sugar)|Dark brown
+Jalapeño Chicken Breast|P|C|N|A|Jalapeño (other spices unconfirmed)|Tan
+Herb & Garlic Chicken Breast|P|C|N|A|Herbs, garlic (specific herbs unconfirmed)|Greenish brown
+Buffalo Chicken Breast|P|C|N|A|Red pepper, garlic (vinegar)|Orange
+Low Sodium Roasted Chicken Breast|P|C|N|A|None listed|Golden brown
+Honey Maple Ham|P|H|N|A|Fruit and spice extracts (honey, maple)|Golden brown
+Brown Sugar Ham|P|H|N|A|None listed (brown sugar)|Reddish brown
+Lower Sodium Smoked Ham|P|H|N|A|None listed|Reddish brown
+Smokehouse Tavern Ham|P|H|N|A|Fruit and spice extracts (honey)|Golden brown
+Black Forest Ham|P|H|Y|A|Fruit and spice extracts (honey)|Reddish brown
+Wildflower Honey Ham|P|H|Y|A|None listed (honey, cane sugar)|Reddish brown
+Maple Ham|P|H|N|A|None listed (maple)|Golden brown
+Bourbon Honey Ham|P|H|N|A|None listed (bourbon, honey)|Reddish brown
+Cherrywood Smoked Ham|P|H|N|A|None listed (brown sugar, cherrywood smoke)|Reddish brown
+Roast Beef|P|B|N|A|Onion powder, garlic powder, spices, celery seed extract|Dark brown
+Corned Beef Top Round|P|B|N|A|None listed|Pink
+Pastrami|P|B|N|A|Spices, onion powder, garlic powder (smoke flavor)|Dark brown
+Pickle & Pepper Loaf|P|I|N|A|Turmeric (in pickles), red bell pepper, flavorings|Golden brown
+Beef Bologna|P|I|N|A|None listed|Pink
+Hard Salami|P|I|Y|A|Spices (not specified), natural smoke flavor|Dark red
+Pepperoni|P|I|Y|A|Unknown|Orange-red
+Genoa Salami|P|I|N|A|Spices (not specified)|Pinkish red
+Whole Milk Mozzarella|B|E|N|A|None listed|White
+Smoked Gouda Cheese|B|E|N|A|None listed (hickory and hardwood smoke)|Yellow
+Imported Switzerland Swiss Cheese|B|E|N|A|None listed|Yellow
+White American Cheese|B|E|Y|A|None listed|White
+Yellow American Cheese|B|E|Y|A|None listed|Yellow
+44% Lower Sodium Provolone Cheese|B|E|N|A|None listed|White
+Picante Provolone Cheese|B|E|N|A|None listed|White
+Vermont White Cheddar Cheese|B|E|N|A|None listed|White
+Vermont Yellow Cheddar Cheese|B|E|N|A|None listed|Yellow
+Horseradish Cheddar Cheese|B|E|N|A|Horseradish|White
+3 Pepper Colby Jack Cheese|B|E|N|A|Red and green jalapeño, chipotle, green and orange habanero|Yellow
+Caramelized Onion Jack Cheese|B|E|N|A|Caramelized onion|White
+Jalapeño Pepper Jack Cheese|B|E|N|A|Jalapeño peppers|White
+Colby Jack Cheese|B|E|Y|A|None listed|Yellow
+Longhorn Colby Cheese|B|E|N|A|None listed|Yellow
+Baby Swiss Cheese|B|E|Y|A|None listed|White
+Lacey Swiss Cheese|B|E|N|A|None listed|White
+Cream Havarti Cheese|B|E|N|A|None listed|White
+Cream Havarti with Dill|B|E|N|A|Dill|White
+Muenster Cheese|B|E|N|A|None listed|White
+All Natural Turkey Breast|B|T|N|A|None listed (organic sugar)|White
+Mesquite Wood Smoked Turkey Breast|B|T|Y|A|None listed (mesquite smoke)|Golden yellow
+Cracked Pepper Mill Smoked Turkey Breast|B|T|Y|A|Cracked black pepper, paprika|Reddish brown
+Blackened Turkey Breast|B|T|N|A|Paprika, garlic, onion, spices|Dark brown
+Cajun Smoked Turkey Breast|B|T|N|A|Garlic, onion, chili pepper, paprika, spices (brown sugar)|Orange-brown
+PitCraft Slow Smoked Turkey Breast|B|T|N|A|Guajillo and other Mexican chilies, garlic powder, paprika, cocoa powder, lime juice powder (brown sugar)|Reddish brown
+Pastrami Seasoned Turkey Breast|B|T|N|A|Pastrami seasoning: spices and spice extractives (not specified)|Dark brown
+No Salt Added Oven Roasted Turkey Breast|B|T|N|A|None listed (natural flavoring, sugar)|Golden brown
+Deep Fried Turkey Breast|B|T|N|A|Garlic, onion, smoked onion powder, smoked garlic powder, pink peppercorn, black pepper, paprika, turmeric|Golden brown
+46% Lower Sodium Turkey Breast|B|T|N|A|None listed|White
+Maple Honey Turkey Breast|B|T|Y|A|None listed (maple syrup, honey)|Dark brown
+Ovengold Turkey Breast|B|T|Y|A|Paprika, onion, spices, paprika and turmeric extracts (honey)|Golden brown
+Firesmith Grilled Chicken Breast|B|C|N|A|Black peppercorn, garlic, onion, spices|Golden brown
+Sweet B's Barbeque Chicken Breast|B|C|N|A|Garlic powder, paprika, smoked paprika, onion, tamarind, spices (honey, molasses)|Reddish brown
+Ichiban Teriyaki Chicken Breast|B|C|N|A|Ginger, garlic, onion, tamarind, spices (brown sugar)|Brown
+Chipotle Chicken Breast|B|C|N|A|Chipotle pepper, habanero chili powder, paprika, onion, garlic, spices|Orange-red
+Golden Classic Chicken Breast|B|C|N|A|None listed|Golden brown
+Blazing Buffalo Style Chicken Breast|B|C|Y|A|Cayenne pepper, paprika, garlic, spices (vinegar)|Orange-red
+EverRoast Chicken Breast|B|C|Y|A|Onion, garlic, celery, carrot, parsley, spices (brown sugar)|Golden brown
+Sweet Slice Smoked Uncured Ham|B|H|Y|A|None listed (sugar)|Golden brown
+Maple Sweet Ham|B|H|N|A|None listed (maple, honey)|Dark brown
+Brown Sugar Ham|B|H|N|A|Cinnamon (brown sugar, applewood smoke); full list unconfirmed|Reddish brown
+Tavern Ham|B|H|Y|A|None listed|Golden brown
+Maple Honey Ham|B|H|Y|A|None listed (maple syrup, honey)|Dark brown
+SmokeMaster Black Forest Ham|B|H|Y|A|None listed (beechwood smoke)|Reddish brown
+Branded Deluxe Ham|B|H|N|A|None listed|Pink
+Lower Sodium Branded Deluxe Ham|B|H|N|A|None listed|Pink
+Corned Beef Cap Off|B|B|N|A|Flavorings (not specified)|Pink
+Top Round Pastrami|B|B|N|A|Spices (not specified)|Dark brown
+Deluxe Roast Beef|B|B|N|A|Pepper, garlic|Dark red
+London Broil Roast Beef|B|B|Y|A|Garlic, onion, spices|Brown
+Garlic Bologna|B|I|N|A|Garlic, paprika|Pink
+Pork & Beef Bologna|B|I|N|A|Paprika, flavorings (not specified)|Pink
+Lebanon Bologna|B|I|N|A|Spices (specific ones unconfirmed)|Dark red
+Beef Bologna|B|I|N|A|Paprika, flavorings (not specified)|Pink
+Sandwich Style Pepperoni|B|I|N|A|Paprika extract, spices (not specified)|Orange-red
+Hard Salami|B|I|N|A|Spice (not specified), natural smoke flavor|Pinkish red
+Genoa Salami|B|I|N|A|Garlic powder, spice (not specified)|Pink
+Bold Aloha Sunshine Pineapple Turkey Breast|B|T|N|D|Ginger, garlic, onion, hibiscus, turmeric (pineapple, tamarind)|Golden brown
+Liverwurst|B|I|N|D|Paprika, flavorings (not specified)|Pink
+Red Romanian Pastrami|B|B|N|D|Paprika, peppercorn, spices|Reddish brown
+Tuscan Herb Roasted Turkey|B|T|N|D|Oregano, basil, rosemary, garlic, onion, lemon peel|Greenish brown
+Salsalito Turkey|B|T|N|D|Red and green jalapeño, onion, paprika, sun-dried tomato, garlic, cilantro, spice|Orange-red
+Rotisserie Chicken|B|C|N|D|Paprika, garlic, cayenne, green onion, spices (listings vary)|Golden brown
+Rosemary Ham|B|H|N|D|Rosemary, sun-dried tomato, garlic, spices|Reddish brown
+Bourbon Ridge Ham|B|H|N|D|None listed (bourbon, brown sugar, oak smoke)|Reddish brown
+Prosciutto|B|I|N|D|Pepper|Dark red
+Hot Uncured Capocollo|B|I|N|D|Hot Italian spices (not specified)|Dark red
+Chimichurri Roast Beef|B|B|N|D|Parsley, garlic, oregano, red pepper, onion|Greenish brown
+Black Wax/Sharp Wisconsin Cheddar|B|E|N|D|None listed|Yellow
+Blanc Gruyere Cheese|B|E|N|D|None listed|White
+Irish Cheddar Cheese|B|E|N|D|None listed|White
+Beechwood Smoked Wisconsin Cheddar Cheese|B|E|N|D|None listed (beechwood smoke)|Yellow
+Olive Loaf|B|I|N|D|Olives, pimento, sweet red pepper, flavorings (not specified)|Pink
+Black Forest Turkey|B|T|N|D|None listed (hickory smoke)|Dark brown
+Chipotle Gouda Cheese|B|E|N|D|Chipotle, jalapeño|Yellow
+Milano Salami|B|I|N|D|Black pepper, garlic (white wine)|Red`.split("\n").map(l=>{
+ const [n,b,t,g,a,s,c]=l.split("|");
+ return{n:(b==="B"?"BS ":"PS ")+n,b,t,g,a,s,c,sp:spices(s),co:colors(c)};
+});
+// Text in parentheses is a note or a flavoring, not a listed spice.
+function spices(s){
+ const x=s.replace(/\([^)]*\)/g,"").split(";")[0].toLowerCase().trim();
+ if(x==="none listed")return["none"];
+ if(x==="unknown")return[];
+ if(x==="fruit and spice extracts")return["extracts"];
+ const k=["garlic","onion","paprika","jalapeño","chipotle","habanero","cayenne","guajillo","turmeric","parsley","dill","horseradish","ginger","tamarind","hibiscus","celery","carrot","cilantro","tomato","rosemary","oregano","basil","lemon","lime","cinnamon","cocoa","herbs","olive","pimento","blackening","flavoring","smoke flavor","chil"].filter(w=>x.includes(w));
+ if(/\bspices?\b/.test(x))k.push("spices");
+ if(/black pepper|peppercorn|^pepper\b/.test(x))k.push("black pepper");
+ if(/bell pepper|sweet red pepper/.test(x))k.push("bell pepper");
+ else if(/red pepper/.test(x))k.push("red pepper");
+ return k;
+}
+function colors(c){
+ const m={reddish:"red",pinkish:"pink",greenish:"green",grayish:"gray"};
+ return c.toLowerCase().split(/[ -]/).filter(w=>w!=="dark"&&w!=="light").map(w=>m[w]||w);
+}
+const now=new Date(),key=`${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()}`,N=data.length;
+const day=Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(2026,11,27))/864e5);
+let seed=11;const order=data.map((_,i)=>i);
+for(let i=N-1;i>0;i--){seed=(seed*48271)%2147483647;const j=seed%(i+1);[order[i],order[j]]=[order[j],order[i]]}
+const daily=data[order[((day%N)+N)%N]],find=n=>data.find(d=>d.n===n);
+let ans=daily,endless=false,inf=null,guesses=[];
+try{const s=JSON.parse(localStorage.getItem("deldle"));if(s&&s.key===key)guesses=s.g.filter(find)}catch(e){}
+const dailyGuesses=guesses,$=id=>document.getElementById(id);
+const hit=(a,b)=>a.some(x=>b.includes(x));
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+function compare(g){
+ const e=k=>g[k]===ans[k]?"g":"";
+ return[["Brand",B[g.b],e("b")],["Type",T[g.t],e("t")],["Grab & Go",g.g==="Y"?"Yes":"No",e("g")],["Status",g.a==="A"?"Active":"Discontinued",e("a")],
+ ["Spices",g.s,e("s")||(hit(g.sp,ans.sp)?"y":"")],["Color",g.c,e("c")||(hit(g.co,ans.co)?"y":"")]];
+}
+const won=()=>guesses.includes(ans.n),done=()=>won()||guesses.length>=5;
+function render(flip){
+ $("board").innerHTML=[...guesses].reverse().map((n,i)=>`<div class="row${flip&&!i?" flip":""}"><h2>${esc(n)}</h2><div class="tiles">${compare(find(n)).map(([l,v,c])=>`<div class="t ${c}"><small>${esc(l)} ${c==="g"?"✓":c==="y"?"≈":"✗"}</small>${esc(v)}</div>`).join("")}</div></div>`).join("");
+ const last=guesses.length&&find(guesses[guesses.length-1]),left=5-guesses.length;
+ const twin=last&&compare(last).every(x=>x[2]==="g");
+ $("msg").textContent=won()?`Correct! You got it in ${guesses.length}.${endless?"":" Come back tomorrow."}`:done()?`Out of guesses. The answer was ${ans.n}.`:(twin?"Every tile matches, but it’s a different item. ":"")+`${left} ${left===1?"guess":"guesses"} left`;
+ $("q").hidden=done();$("share").hidden=!done();$("next").hidden=!(endless&&done());
+ $("daily").setAttribute("aria-pressed",!endless);$("endless").setAttribute("aria-pressed",endless);
+}
+const plain=s=>s.normalize("NFD").replace(/[\u0300-\u036f’']/g,"").toLowerCase();
+function openList(){
+ const v=plain($("q").value.trim());$("list").innerHTML="";
+ if(done())return;
+ let type;
+ data.filter(d=>!guesses.includes(d.n)&&plain(`${d.n} ${T[d.t]} ${B[d.b]}`).includes(v)).sort((a,b)=>T[a.t].localeCompare(T[b.t])||a.n.localeCompare(b.n)).forEach(d=>{
+  if(d.t!==type){type=d.t;const h=document.createElement("h3");h.textContent=T[type];$("list").append(h)}
+  const b=document.createElement("button");b.textContent=d.n;b.onclick=()=>guess(d);$("list").append(b)});
+}
+function guess(d){
+ if(done())return;
+ guesses.push(d.n);
+ if(!endless)try{localStorage.setItem("deldle",JSON.stringify({key,g:guesses}))}catch(e){}
+ $("q").value="";$("list").innerHTML="";render(true);
+ if(d===ans)setTimeout(confetti,1600);
+ $("board").firstElementChild.scrollIntoView({block:"nearest"});
+}
+$("q").oninput=$("q").onfocus=$("q").onclick=openList;
+document.addEventListener("pointerdown",e=>{if(e.target!==$("q")&&!$("list").contains(e.target))$("list").innerHTML=""});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("list").innerHTML=""});
+$("share").onclick=async()=>{
+ const text=`Deldle ${endless?"Infinite":key} ${won()?guesses.length:"X"}/5\n`+guesses.map(n=>compare(find(n)).map(x=>x[2]==="g"?"🟩":x[2]==="y"?"🟨":"🟥").join("")).join("\n");
+ try{await navigator.clipboard.writeText(text);$("share").textContent="Copied"}catch(e){$("msg").innerText=text}
+};
+function pick(){let r;do r=data[Math.random()*N|0];while(r===daily||(inf&&r===inf.a));inf={a:r,g:[]}}
+function show(e){endless=e;if(e&&!inf)pick();ans=e?inf.a:daily;guesses=e?inf.g:dailyGuesses;$("q").value="";$("list").innerHTML="";$("share").textContent="Copy results";render()}
+$("daily").onclick=()=>show(false);$("endless").onclick=()=>show(true);
+$("next").onclick=()=>{pick();show(true)};
+function confetti(){
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+ for(let i=0;i<90;i++){
+  const p=document.createElement("i"),dx=(Math.random()-.5)*innerWidth,up=innerHeight*(.3+Math.random()*.5),spin=Math.random()*900-450;
+  p.style.cssText=`position:fixed;left:50%;top:80%;width:11px;height:11px;border-radius:${i%2?"50%":"2px"};pointer-events:none;z-index:9;background:${["#c94a45","#ffd45c","#f3a2a0","#7f9a35","#fbead2"][i%5]}`;
+  document.body.append(p);
+  p.animate([{transform:"none",opacity:1,easing:"cubic-bezier(.1,.7,.4,1)"},{transform:`translate(${dx}px,${-up}px) rotate(${spin}deg)`,opacity:1,offset:.45,easing:"ease-in"},{transform:`translate(${dx*1.2}px,${innerHeight*.2}px) rotate(${spin*2}deg)`,opacity:0}],{duration:1600+Math.random()*900,fill:"forwards"}).onfinish=()=>p.remove();
+ }
+}
+// Joke pages
+$("lb").innerHTML=[["Dennis",871],["Christina",242],["Andrew",88],["James",62],["Shawn",41]].map(([n,s],i)=>`<li><b>${i+1}</b><span>${n}</span><span><b>${s}</b> <small>day streak</small></span></li>`).join("");
+const pages=["play","leaderboard","premium","error"];
+function route(){
+ const h=location.hash.slice(1),p=pages.includes(h)?h:"play";
+ document.querySelectorAll(".flip").forEach(x=>x.classList.remove("flip"));
+ pages.forEach(x=>$(x+"-page").hidden=x!==p);
+ document.querySelectorAll("nav a").forEach(a=>{const x=a.hash.slice(1);x===(p==="error"?"premium":p)?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});
+}
+const go=p=>{location.hash=p;route();scrollTo(0,0)};
+addEventListener("hashchange",()=>{route();scrollTo(0,0)});
+$("buy").onclick=()=>go("error");$("back").onclick=()=>go("premium");
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({endless,inf:inf&&{a:inf.a.n,g:inf.g}}));
+function start(s){
+ if(s?.inf&&find(s.inf.a))inf={a:find(s.inf.a),g:(s.inf.g||[]).filter(find)};
+ show(!!(s?.endless&&inf));route();
+}
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body></html>
