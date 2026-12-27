@@ -67,7 +67,7 @@ button[aria-pressed=true]{background:var(--mus);color:#2b1512;border-color:var(-
 <p>Green is an exact match, yellow is close and red is no match. Only spices and color can be yellow.</p>
 <p><b>Spices:</b> yellow means at least one listed spice matches. It is also yellow when both items say “None listed” but the flavoring in parentheses is different or missing, such as “None listed” and “None listed (hickory smoke)”.</p>
 <p><b>Color:</b> yellow means part of the color matches, such as “Reddish brown” and “Dark brown”. Dark and light don’t count on their own.</p>
-<p>“BS” is Boar’s Head and “PS” is Private Selection. Some items match on every tile, so an all-green row can still be the wrong item.</p></details>
+<p>“BH” is Boar’s Head and “PS” is Private Selection. Some items match on every tile, so an all-green row can still be the wrong item.</p></details>
 <p id="msg" role="status"></p>
 <input id="q" placeholder="Type a deli item" autocomplete="off" aria-label="Guess a deli item">
 <div id="list"></div>
@@ -243,7 +243,7 @@ Black Forest Turkey|B|T|N|D|None listed (hickory smoke)|Dark brown
 Chipotle Gouda Cheese|B|E|N|D|Chipotle, jalapeño|Yellow
 Milano Salami|B|I|N|D|Black pepper, garlic (white wine)|Red`.split("\n").map(l=>{
  const [n,b,t,g,a,s,c]=l.split("|");
- return{n:(b==="B"?"BS ":"PS ")+n,b,t,g,a,s,c,sp:spices(s),co:colors(c)};
+ return{n:(b==="B"?"BH ":"PS ")+n,b,t,g,a,s,c,sp:spices(s),co:colors(c)};
 });
 // Text in parentheses is a note or a flavoring, not a listed spice.
 function spices(s){
@@ -266,9 +266,9 @@ const now=new Date(),key=`${now.getFullYear()}-${now.getMonth()+1}-${now.getDate
 const day=Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(2026,11,27))/864e5);
 let seed=11;const order=data.map((_,i)=>i);
 for(let i=N-1;i>0;i--){seed=(seed*48271)%2147483647;const j=seed%(i+1);[order[i],order[j]]=[order[j],order[i]]}
-const daily=data[order[((day%N)+N)%N]],find=n=>data.find(d=>d.n===n);
+const daily=data[order[((day%N)+N)%N]],find=n=>data.find(d=>d.n===n),fix=n=>n.replace(/^BS /,"BH "); // fix: guesses saved under the old tag
 let ans=daily,endless=false,inf=null,guesses=[];
-try{const s=JSON.parse(localStorage.getItem("deldle"));if(s&&s.key===key)guesses=s.g.filter(find)}catch(e){}
+try{const s=JSON.parse(localStorage.getItem("deldle"));if(s&&s.key===key)guesses=s.g.map(fix).filter(find)}catch(e){}
 const dailyGuesses=guesses,$=id=>document.getElementById(id);
 const hit=(a,b)=>a.some(x=>b.includes(x));
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
@@ -338,7 +338,7 @@ $("buy").onclick=()=>go("error");$("back").onclick=()=>go("premium");
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({endless,inf:inf&&{a:inf.a.n,g:inf.g}}));
 function start(s){
- if(s?.inf&&find(s.inf.a))inf={a:find(s.inf.a),g:(s.inf.g||[]).filter(find)};
+ if(s?.inf&&find(fix(s.inf.a)))inf={a:find(fix(s.inf.a)),g:(s.inf.g||[]).map(fix).filter(find)};
  show(!!(s?.endless&&inf));route();
 }
 hot?.ready?hot.ready(start):start(hot?.data);
